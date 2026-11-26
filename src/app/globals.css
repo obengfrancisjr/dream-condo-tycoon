@@ -1,26 +1,309 @@
-@import "tailwindcss";
+/** Dream Condo Tycoon - Global Styles */
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
+@layer base {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --background: 15 23 42;     /* slate-950 */
+    --foreground: 248 250 252;  /* slate-50 */
+    --muted: 30 41 59;          /* slate-800 */
+    --muted-foreground: 148 163 184; /* slate-400 */
+    --border: 51 65 85;         /* slate-700 */
+    --ring: 59 130 246;         /* blue-500 */
+    --primary: 59 130 246;      /* blue-500 */
+    --primary-foreground: 255 255 255;
+    --secondary: 30 41 59;      /* slate-800 */
+    --secondary-foreground: 248 250 252;
+    --accent: 30 41 59;
+    --accent-foreground: 248 250 252;
+    --destructive: 239 68 68;   /* red-500 */
+    --destructive-foreground: 255 255 255;
+    --success: 34 197 94;       /* green-500 */
+    --warning: 245 158 11;      /* amber-500 */
+    --info: 59 130 246;         /* blue-500 */
+  }
+
+  * {
+    @apply border-slate-700;
+  }
+
+  html {
+    @apply scroll-smooth;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    @apply bg-slate-950 text-slate-50 font-sans;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    overscroll-behavior: none;
+  }
+
+  /* Custom scrollbar */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    @apply bg-slate-900;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    @apply bg-slate-700 rounded-full;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    @apply bg-slate-600;
+  }
+
+  ::-webkit-scrollbar-corner {
+    @apply bg-slate-900;
+  }
+
+  /* Focus styles */
+  *:focus-visible {
+    @apply outline-none ring-2 ring-blue-500 ring-offset-2 ring-offset-slate-950;
+  }
+
+  /* Selection */
+  ::selection {
+    @apply bg-blue-500/30 text-white;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer components {
+  /* Game UI Components */
+  .game-panel {
+    @apply bg-slate-900/95 border border-slate-700 rounded-lg shadow-xl backdrop-blur-sm;
+  }
+
+  .game-button {
+    @apply px-4 py-2 rounded-lg font-medium transition-all duration-150
+           focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-slate-950;
+  }
+
+  .game-button-primary {
+    @apply game-button bg-blue-600 text-white hover:bg-blue-500 active:bg-blue-700
+           focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+
+  .game-button-secondary {
+    @apply game-button bg-slate-700 text-slate-100 hover:bg-slate-600 active:bg-slate-800
+           focus:ring-slate-500;
+  }
+
+  .game-button-success {
+    @apply game-button bg-green-600 text-white hover:bg-green-500 active:bg-green-700
+           focus:ring-green-500;
+  }
+
+  .game-button-danger {
+    @apply game-button bg-red-600 text-white hover:bg-red-500 active:bg-red-700
+           focus:ring-red-500;
+  }
+
+  .game-input {
+    @apply w-full px-3 py-2 bg-slate-800 border border-slate-600 rounded-lg text-white
+           placeholder:text-slate-500
+           focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent
+           disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+
+  .game-card {
+    @apply bg-slate-800/50 border border-slate-700 rounded-lg p-4 transition-all duration-150
+           hover:border-slate-600 hover:bg-slate-800;
+  }
+
+  .game-tooltip {
+    @apply fixed z-50 bg-slate-900/95 border border-slate-600 rounded-lg p-3 shadow-xl
+           text-xs max-w-xs animate-fade-in;
+  }
+
+  /* Stat bars */
+  .stat-bar {
+    @apply h-2 bg-slate-700 rounded-full overflow-hidden;
+  }
+
+  .stat-bar-fill {
+    @apply h-full rounded-full transition-all duration-500 ease-out;
+  }
+
+  /* Rarity colors */
+  .rarity-common { @apply text-slate-400; }
+  .rarity-uncommon { @apply text-green-400; }
+  .rarity-rare { @apply text-blue-400; }
+  .rarity-epic { @apply text-purple-400; }
+  .rarity-legendary { @apply text-amber-400; }
+
+  .rarity-border-common { @apply border-slate-400; }
+  .rarity-border-uncommon { @apply border-green-400; }
+  .rarity-border-rare { @apply border-blue-400; }
+  .rarity-border-epic { @apply border-purple-400; }
+  .rarity-border-legendary { @apply border-amber-400; }
+
+  /* Tenant type colors */
+  .tenant-single { @apply bg-red-500/20 text-red-300 border-red-500/30; }
+  .tenant-couple { @apply bg-yellow-500/20 text-yellow-300 border-yellow-500/30; }
+  .tenant-family { @apply bg-green-500/20 text-green-300 border-green-500/30; }
+  .tenant-senior { @apply bg-blue-500/20 text-blue-300 border-blue-500/30; }
+}
+
+@layer utilities {
+  /* Animations */
+  @keyframes fade-in {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes slide-in {
+    from { opacity: 0; transform: translateX(-20px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  @keyframes slide-up {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes pulse-soft {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.6; }
+  }
+
+  @keyframes bounce-subtle {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-2px); }
+  }
+
+  .animate-fade-in {
+    animation: fade-in 0.2s ease-out;
+  }
+
+  .animate-slide-in {
+    animation: slide-in 0.3s ease-out;
+  }
+
+  .animate-slide-up {
+    animation: slide-up 0.3s ease-out;
+  }
+
+  .animate-pulse-soft {
+    animation: pulse-soft 2s ease-in-out infinite;
+  }
+
+  .animate-bounce-subtle {
+    animation: bounce-subtle 1.5s ease-in-out infinite;
+  }
+
+  /* Touch optimizations */
+  .touch-none {
+    touch-action: none;
+  }
+
+  .touch-pan-x {
+    touch-action: pan-x;
+  }
+
+  .touch-pan-y {
+    touch-action: pan-y;
+  }
+
+  .touch-manipulation {
+    touch-action: manipulation;
+  }
+
+  /* Safe area insets for mobile */
+  .safe-top {
+    padding-top: env(safe-area-inset-top);
+  }
+
+  .safe-bottom {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  .safe-left {
+    padding-left: env(safe-area-inset-left);
+  }
+
+  .safe-right {
+    padding-right: env(safe-area-inset-right);
+  }
+
+  /* Text utilities */
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  .truncate-2 {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .truncate-3 {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  /* Glass morphism */
+  .glass {
+    @apply bg-white/5 backdrop-blur-md border border-white/10;
+  }
+
+  .glass-dark {
+    @apply bg-slate-950/80 backdrop-blur-md border border-slate-700/50;
+  }
+
+  /* Gradient text */
+  .gradient-text {
+    @apply bg-gradient-to-r from-blue-400 via-purple-400 to-pink-400 bg-clip-text text-transparent;
+  }
+
+  .gradient-text-success {
+    @apply bg-gradient-to-r from-green-400 to-emerald-400 bg-clip-text text-transparent;
+  }
+
+  .gradient-text-warning {
+    @apply bg-gradient-to-r from-amber-400 to-orange-400 bg-clip-text text-transparent;
+  }
+
+  /* Grid pattern background */
+  .grid-pattern {
+    background-image: 
+      linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+    background-size: 32px 32px;
+  }
+
+  /* Reduced motion */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+
+  /* High contrast mode */
+  @media (prefers-contrast: high) {
+    :root {
+      --border: 100 116 139; /* slate-500 */
+      --ring: 96 165 250;    /* blue-400 */
+    }
+  }
+}
+
+/* Print styles */
+@media print {
+  .no-print {
+    display: none !important;
+  }
 }

@@ -1,69 +1,150 @@
-import Image from "next/image";
+/** Dream Condo Tycoon - Main Page */
 
-export default function Home() {
+'use client';
+
+import React, { useEffect, useState } from 'react';
+import dynamic from 'next/dynamic';
+import { GameHUD } from '@/components/GameHUD';
+import { SidePanel } from '@/components/SidePanel';
+import { useGameStore } from '@/game/systems/store';
+
+// Dynamic import for GameScene to avoid SSR issues with canvas
+const GameScene = dynamic(() => import('@/game/scenes/GameScene').then(m => m.GameScene), {
+  ssr: false,
+  loading: () => (
+    <div className="w-full h-full flex items-center justify-center bg-slate-950">
+      <div className="text-center">
+        <div className="text-4xl mb-4">🏢</div>
+        <p className="text-slate-400">Caricamento Dream Condo Tycoon...</p>
+      </div>
+    </div>
+  ),
+});
+
+export default function HomePage() {
+  const [mounted, setMounted] = useState(false);
+  
+  useEffect(() => {
+    setMounted(true);
+    // Register service worker for PWA
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/sw.js').catch(() => {
+        // SW registration failed, but app still works
+      });
+    }
+  }, []);
+  
+  if (!mounted) {
+    return (
+      <div className="w-full h-screen bg-slate-950 flex items-center justify-center">
+        <div className="text-center">
+          <div className="text-4xl mb-4">🏢</div>
+          <p className="text-slate-400">Inizializzazione...</p>
+        </div>
+      </div>
+    );
+  }
+  
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <div className="relative w-full h-screen overflow-hidden bg-slate-950">
+      {/* Main Game Canvas */}
+      <GameScene />
+      
+      {/* HUD Top */}
+      <GameHUD />
+      
+      {/* Side Panel */}
+      <SidePanel />
+      
+      {/* Mobile Controls Hint */}
+      <div className="fixed bottom-4 right-4 z-10 hidden md:block bg-slate-900/80 backdrop-blur px-3 py-2 rounded-lg border border-slate-700 text-xs text-slate-400">
+        🖱️ Click: Seleziona | 🖱️+Alt/Click Centrale: Sposta | 🖱️ Rotella: Zoom | Touch: Pinch+Drag
+      </div>
+      
+      {/* Mobile Touch Controls */}
+      <div className="fixed bottom-4 left-4 right-4 z-10 md:hidden flex flex-col items-center gap-2 pointer-events-none">
+        <div className="bg-slate-900/80 backdrop-blur px-4 py-2 rounded-lg border border-slate-700 text-xs text-slate-300 text-center pointer-events-auto">
+          Touch: Drag per muoversi · Pinch per zoom · Tap per selezionare
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+        <div className="flex gap-2 pointer-events-auto">
+          <button className="px-3 py-2 bg-slate-800 border border-slate-600 rounded-lg text-white text-sm" onClick={() => useGameStore.getState().nextDay()}>
+            🌙 Giorno Successivo
+          </button>
+          <button className="px-3 py-2 bg-green-600 border border-green-500 rounded-lg text-white text-sm" onClick={() => useGameStore.getState().collectRent()}>
+            💵 Incassa
+          </button>
         </div>
-      </main>
+      </div>
+      
+      {/* PWA Install Prompt */}
+      <PWAInstallPrompt />
     </div>
   );
+}
+
+// PWA Install Prompt Component
+function PWAInstallPrompt() {
+  const [showPrompt, setShowPrompt] = React.useState(false);
+  const [deferredPrompt, setDeferredPrompt] = React.useState<BeforeInstallPromptEvent | null>(null);
+  
+  React.useEffect(() => {
+    const handler = (e: BeforeInstallPromptEvent) => {
+      e.preventDefault();
+      setDeferredPrompt(e);
+      // Show after 30 seconds of play
+      setTimeout(() => setShowPrompt(true), 30000);
+    };
+    
+    window.addEventListener('beforeinstallprompt', handler as EventListener);
+    
+    return () => {
+      window.removeEventListener('beforeinstallprompt', handler as EventListener);
+    };
+  }, []);
+  
+  const handleInstall = async () => {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    const { outcome } = await deferredPrompt.userChoice;
+    if (outcome === 'accepted') {
+      setShowPrompt(false);
+      setDeferredPrompt(null);
+    }
+  };
+  
+  if (!showPrompt || !deferredPrompt) return null;
+  
+  return (
+    <div className="fixed bottom-20 left-4 right-4 md:left-auto md:right-4 md:bottom-20 md:w-80 z-30 pointer-events-auto">
+      <div className="bg-slate-900/95 border border-blue-500/50 rounded-lg p-4 shadow-xl animate-slide-in">
+        <div className="flex items-start gap-3">
+          <div className="text-3xl">📱</div>
+          <div className="flex-1">
+            <h4 className="text-white font-medium">Installa Dream Condo</h4>
+            <p className="text-slate-400 text-sm mt-1">Gioca offline, accesso rapido dalla home screen, notifiche eventi</p>
+          </div>
+        </div>
+        <div className="flex gap-2 mt-4">
+          <button
+            onClick={handleInstall}
+            className="flex-1 px-3 py-2 bg-blue-600 hover:bg-blue-500 text-white text-sm font-medium rounded-lg transition"
+          >
+            Installa
+          </button>
+          <button
+            onClick={() => setShowPrompt(false)}
+            className="flex-1 px-3 py-2 bg-slate-700 hover:bg-slate-600 text-white text-sm font-medium rounded-lg transition"
+          >
+            Dopo
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// Type for beforeinstallprompt event
+interface BeforeInstallPromptEvent extends Event {
+  prompt: () => Promise<void>;
+  userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
 }
