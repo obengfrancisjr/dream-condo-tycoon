@@ -97,7 +97,16 @@ export default function HomePage() {
       <GameHUD />
       
       {/* Side Panel */}
-      <SidePanel />
+      <SidePanel
+        onResetGame={() => {
+          useGameStore.getState().resetGame();
+          // Clear localStorage as well
+          if (typeof window !== 'undefined') {
+            localStorage.removeItem('dream-condo-save');
+          }
+          window.location.reload();
+        }}
+      />
       
       {/* Mobile Controls Hint */}
       <div className="fixed bottom-4 right-4 z-10 hidden md:block bg-slate-900/80 backdrop-blur px-3 py-2 rounded-lg border border-slate-700 text-xs text-slate-400">

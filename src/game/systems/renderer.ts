@@ -207,6 +207,9 @@ export class BuildingRenderer {
     this.canvas.style.cursor = 'default';
   }
   
+  private pinchStartDist: number = 0;
+  private pinchStartScale: number = 1;
+  
   private handleTouchStart(e: TouchEvent) {
     e.preventDefault();
     if (e.touches.length === 1) {
@@ -214,13 +217,20 @@ export class BuildingRenderer {
       this.dragStart = { x: touch.clientX, y: touch.clientY };
       this.lastDrag = { x: touch.clientX, y: touch.clientY };
     } else if (e.touches.length === 2) {
-      // Pinch zoom handled in touchmove
+      // Pinch zoom - store initial distance and scale
+      const touch1 = e.touches[0];
+      const touch2 = e.touches[1];
+      this.pinchStartDist = Math.hypot(touch2.clientX - touch1.clientX, touch2.clientY - touch1.clientY);
+      this.pinchStartScale = this.targetScale;
+      this.dragStart = { x: (touch1.clientX + touch2.clientX) / 2, y: (touch1.clientY + touch2.clientY) / 2 };
+      this.lastDrag = { x: this.dragStart.x, y: this.dragStart.y };
     }
   }
   
   private handleTouchMove(e: TouchEvent) {
     e.preventDefault();
-    if (e.touches.length === 1 && this.dragStart && this.lastDrag) {
+    if (e.touches.length === 1 && this.dragStart && this.lastDrag && this.pinchStartDist === 0) {
+      // Single finger drag (pan)
       const touch = e.touches[0];
       const dx = (touch.clientX - this.lastDrag.x) / this.scale;
       const dy = (touch.clientY - this.lastDrag.y) / this.scale;
@@ -237,30 +247,36 @@ export class BuildingRenderer {
       const touch2 = e.touches[1];
       const dist = Math.hypot(touch2.clientX - touch1.clientX, touch2.clientY - touch1.clientY);
       
-      if (this.lastDrag) {
-        const lastDist = Math.hypot(
-          (this.lastDrag.x - this.dragStart!.x) * 2, // approximate
-          (this.lastDrag.y - this.dragStart!.y) * 2
-        );
-        const scaleFactor = dist / Math.max(lastDist, 1);
-        this.targetScale = Math.max(0.3, Math.min(3, this.targetScale * scaleFactor));
+      if (this.pinchStartDist > 0) {
+        const scaleFactor = dist / this.pinchStartDist;
+        this.targetScale = Math.max(0.3, Math.min(3, this.pinchStartScale * scaleFactor));
       }
+      
+      // Update center point for panning during pinch
       this.lastDrag = { x: (touch1.clientX + touch2.clientX) / 2, y: (touch1.clientY + touch2.clientY) / 2 };
     }
   }
   
   private handleTouchEnd(e: TouchEvent) {
     if (e.touches.length === 0 && this.dragStart && this.lastDrag) {
-      // Tap detection
-      const dx = Math.abs(this.lastDrag.x - this.dragStart.x);
-      const dy = Math.abs(this.lastDrag.y - this.dragStart.y);
-      if (dx < 10 && dy < 10) {
-        const pos = this.getPointerPos(this.lastDrag);
-        this.handleClick(pos.x, pos.y);
+      // Tap detection (only if not a pinch zoom)
+      if (this.pinchStartDist === 0) {
+        const dx = Math.abs(this.lastDrag.x - this.dragStart.x);
+        const dy = Math.abs(this.lastDrag.y - this.dragStart.y);
+        if (dx < 10 && dy < 10) {
+          const pos = this.getPointerPos(this.lastDrag);
+          this.handleClick(pos.x, pos.y);
+        }
       }
     }
-    this.dragStart = null;
-    this.lastDrag = null;
+    // Reset pinch state when less than 2 touches
+    if (e.touches.length < 2) {
+      this.pinchStartDist = 0;
+    }
+    if (e.touches.length === 0) {
+      this.dragStart = null;
+      this.lastDrag = null;
+    }
   }
   
   private handleWheel(e: WheelEvent) {

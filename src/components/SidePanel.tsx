@@ -20,6 +20,7 @@ export function SidePanel({
   onRefreshTenants,
   onSaveGame,
   onLoadGame,
+  onResetGame,
 }: {
   selectedUnit: Unit | null;
   currentFloor: number;
@@ -31,6 +32,7 @@ export function SidePanel({
   onRefreshTenants: () => void;
   onSaveGame: () => void;
   onLoadGame: (file: File) => void;
+  onResetGame: () => void;
 }) {
   const [activeTab, setActiveTab] = useState<PanelTab>('build');
   const { money, reputation, floors, units, tenantPool, waitingList, ownedFurniture, addFloor } = useGameStore();
@@ -121,6 +123,16 @@ export function SidePanel({
           className="w-full px-3 py-2 bg-slate-700 hover:bg-slate-600 text-white text-sm font-medium rounded-lg transition cursor-pointer"
           style={{ color: 'transparent' }}
         />
+        <button
+          onClick={() => {
+            if (confirm('Sei sicuro di voler resettare la partita? Tutti i progressi andranno persi.')) {
+              onResetGame();
+            }
+          }}
+          className="w-full px-3 py-2 bg-red-600 hover:bg-red-500 text-white text-sm font-medium rounded-lg transition"
+        >
+          🔄 Resetta Partita
+        </button>
       </div>
     </div>
   );
