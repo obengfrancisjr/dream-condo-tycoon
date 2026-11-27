@@ -280,7 +280,7 @@ const generateDailyEvent = (day: number, state: GameState): GameEvent | null => 
 // Create store
 export const useGameStore = create<GameState & {
   // Actions
-  nextDay: () => GameState;
+  nextDay: () => void;
   buildUnit: (type: UnitType, pos: Vec2, floor: number) => boolean;
   removeUnit: (unitId: string) => void;
   buyFurniture: (templateId: string) => boolean;
