@@ -155,4 +155,4 @@ MIT License — Usa, modifica, condividi liberamente. Attribution appreciated.
 
 ---
 
-**Buon divertimento, e che i tuoi inquilini siano sempre felici! 🏠✨**
+**Buon divertimento, e che i tuoi inquilini siano sempre felici! 🏠✨**" "  
