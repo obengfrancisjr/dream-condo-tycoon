@@ -2,24 +2,26 @@
 
 'use client';
 
-import React, { useEffect, useState } from 'react';
-import dynamic from 'next/dynamic';
+import React, { useEffect, useState, Suspense } from 'react';
+import { GameScene } from '@/game/scenes/GameScene';
 import { GameHUD } from '@/components/GameHUD';
 import { SidePanel } from '@/components/SidePanel';
 import { useGameStore } from '@/game/systems/store';
 
-// Dynamic import for GameScene to avoid SSR issues with canvas
-const GameScene = dynamic(() => import('@/game/scenes/GameScene').then(m => m.GameScene), {
-  ssr: false,
-  loading: () => (
-    <div className="w-full h-full flex items-center justify-center bg-slate-950">
-      <div className="text-center">
-        <div className="text-4xl mb-4">🏢</div>
-        <p className="text-slate-400">Caricamento Dream Condo Tycoon...</p>
+function GameSceneWrapper() {
+  return (
+    <Suspense fallback={
+      <div className="w-full h-full flex items-center justify-center bg-slate-950">
+        <div className="text-center">
+          <div className="text-4xl mb-4">🏢</div>
+          <p className="text-slate-400">Caricamento Dream Condo Tycoon...</p>
+        </div>
       </div>
-    </div>
-  ),
-});
+    }>
+      <GameScene />
+    </Suspense>
+  );
+}
 
 export default function HomePage() {
   const [mounted, setMounted] = useState(false);
@@ -48,7 +50,7 @@ export default function HomePage() {
   return (
     <div className="relative w-full h-screen overflow-hidden bg-slate-950">
       {/* Main Game Canvas */}
-      <GameScene />
+      <GameSceneWrapper />
       
       {/* HUD Top */}
       <GameHUD />
