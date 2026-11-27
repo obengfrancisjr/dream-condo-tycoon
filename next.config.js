@@ -72,6 +72,9 @@ const nextConfig = {
   experimental: {
     optimizePackageImports: ['zustand'],
   },
+  
+  // Turbopack config (required for Next.js 16+ with webpack config)
+  turbopack: {},
 };
 
 module.exports = nextConfig;
