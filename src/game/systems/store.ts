@@ -19,6 +19,37 @@ import type {
 } from '@/game/types';
 import { GRID_WIDTH, GRID_HEIGHT_PER_FLOOR } from '@/game/types';
 
+// Store actions type
+type GameActions = {
+  // Actions
+  nextDay(): void;
+  buildUnit(type: UnitType, pos: Vec2, floor: number): boolean;
+  removeUnit(unitId: string): void;
+  buyFurniture(templateId: string): boolean;
+  placeFurniture(unitId: string, furniture: FurnitureInstance): boolean;
+  removeFurniture(unitId: string, furnitureId: string): void;
+  assignTenant(unitId: string, tenantId: string): boolean;
+  evictTenant(unitId: string): void;
+  collectRent(): void;
+  resolveEvent(eventId: string, choiceId: string): void;
+  dismissEvent(eventId: string): void;
+  addFloor(): boolean;
+  refreshTenantPool(): void;
+  saveGame(): SaveData;
+  loadGame(data: SaveData): boolean;
+  resetGame(): void;
+  // Getters
+  getUnitAt(floor: number, x: number, y: number): Unit | null;
+  getValidPositions(unitType: UnitType, floor: number): Vec2[];
+  getUnitComfort(unit: Unit): number;
+  getUnitStyle(unit: Unit): number;
+  getUnitSpace(unit: Unit): number;
+  getAffordableTenants(unit: Unit): Tenant[];
+  getFurnitureTemplate(id: string): FurnitureTemplate | undefined;
+};
+
+type GameStore = GameState & GameActions;
+
 // Initial state
 const createInitialState = (): GameState => ({
   day: 1,
@@ -278,33 +309,7 @@ const generateDailyEvent = (day: number, state: GameState): GameEvent | null => 
 };
 
 // Create store
-export const useGameStore = create<GameState & {
-  // Actions
-  nextDay(): void;
-  buildUnit(type: UnitType, pos: Vec2, floor: number): boolean;
-  removeUnit(unitId: string): void;
-  buyFurniture(templateId: string): boolean;
-  placeFurniture(unitId: string, furniture: FurnitureInstance): boolean;
-  removeFurniture(unitId: string, furnitureId: string): void;
-  assignTenant(unitId: string, tenantId: string): boolean;
-  evictTenant(unitId: string): void;
-  collectRent(): void;
-  resolveEvent(eventId: string, choiceId: string): void;
-  dismissEvent(eventId: string): void;
-  addFloor(): boolean;
-  refreshTenantPool(): void;
-  saveGame(): SaveData;
-  loadGame(data: SaveData): boolean;
-  resetGame(): void;
-  // Getters
-  getUnitAt(floor: number, x: number, y: number): Unit | null;
-  getValidPositions(unitType: UnitType, floor: number): Vec2[];
-  getUnitComfort(unit: Unit): number;
-  getUnitStyle(unit: Unit): number;
-  getUnitSpace(unit: Unit): number;
-  getAffordableTenants(unit: Unit): Tenant[];
-  getFurnitureTemplate(id: string): FurnitureTemplate | undefined;
-}]()(
+export const useGameStore = create<GameStore>()(
   persist(
     (set, get) => ({
       ...createInitialState(),
