@@ -51,6 +51,9 @@ const nextConfig = {
     return config;
   },
   
+  // Turbopack config (required for Next.js 16+ with webpack config)
+  turbopack: {},
+  
   // Output configuration for Vercel
   output: 'standalone',
   
