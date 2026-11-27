@@ -14,6 +14,9 @@ export function GameScene() {
   const animationRef = useRef<number>();
   const lastTimeRef = useRef(0);
   
+  // Error state
+  const [renderError, setRenderError] = useState<Error | null>(null);
+  
   // Store selectors
   const units = useGameStore(state => state.units);
   const floors = useGameStore(state => state.floors);
@@ -33,8 +36,15 @@ export function GameScene() {
   useEffect(() => {
     if (!canvasRef.current) return;
     
-    const renderer = new BuildingRenderer(canvasRef.current);
-    rendererRef.current = renderer;
+    let renderer: BuildingRenderer | null = null;
+    try {
+      renderer = new BuildingRenderer(canvasRef.current);
+      rendererRef.current = renderer;
+    } catch (err) {
+      console.error('Failed to initialize BuildingRenderer:', err);
+      setRenderError(err instanceof Error ? err : new Error('Unknown renderer error'));
+      return;
+    }
     
     // Set up callbacks
     renderer.onUnitClick = (unit, floor) => {
@@ -191,6 +201,25 @@ export function GameScene() {
   
   // Selected unit for side panel
   const selectedUnit = units.find(u => u.id === selectedUnitId) || null;
+  
+  // Show error if renderer initialization failed
+  if (renderError) {
+    return (
+      <div className="w-full h-full flex items-center justify-center bg-slate-950 p-8">
+        <div className="text-center">
+          <div className="text-4xl mb-4">⚠️</div>
+          <h2 className="text-xl text-red-400 mb-2">Errore nel rendering</h2>
+          <p className="text-slate-400 mb-4">{renderError.message}</p>
+          <button 
+            onClick={() => window.location.reload()}
+            className="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-lg transition"
+          >
+            Ricarica la pagina
+          </button>
+        </div>
+      </div>
+    );
+  }
   
   return (
     <div className="relative w-full h-full overflow-hidden bg-slate-950">
