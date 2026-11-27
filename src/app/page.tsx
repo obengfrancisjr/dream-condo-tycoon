@@ -37,13 +37,28 @@ function GameSceneWrapper() {
       <div className="text-center">
         <div className="text-4xl mb-4">⚠️</div>
         <h2 className="text-xl text-red-400 mb-2">Errore nel caricamento del gioco</h2>
-        <p className="text-slate-400 mb-4">Si è verificato un errore durante l'inizializzazione.</p>
-        <button 
-          onClick={() => window.location.reload()}
-          className="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-lg transition"
-        >
-          Ricarica la pagina
-        </button>
+        <div id="error-details" className="text-slate-400 mb-4 font-mono text-sm bg-slate-900 p-4 rounded-lg text-left max-w-md mx-auto">
+          Controlla la console del browser (F12) per dettagli
+        </div>
+        <div className="flex gap-2 justify-center flex-wrap">
+          <button 
+            onClick={() => {
+              if (typeof window !== 'undefined') {
+                localStorage.removeItem('dream-condo-save');
+              }
+              window.location.reload();
+            }}
+            className="px-4 py-2 bg-yellow-600 hover:bg-yellow-500 text-white rounded-lg transition"
+          >
+            🔄 Reset + Ricarica
+          </button>
+          <button 
+            onClick={() => window.location.reload()}
+            className="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-lg transition"
+          >
+            Solo Ricarica
+          </button>
+        </div>
       </div>
     </div>
   );
@@ -88,10 +103,32 @@ export default function HomePage() {
     );
   }
   
+  const storeErrorFallback = (
+    <div className="w-full h-full flex items-center justify-center bg-slate-950 p-8">
+      <div className="text-center">
+        <div className="text-4xl mb-4">💾</div>
+        <h2 className="text-xl text-yellow-400 mb-2">Dati salvataggio corrotti</h2>
+        <p className="text-slate-400 mb-4">Il salvataggio locale sembra danneggiato.</p>
+        <button 
+          onClick={() => {
+            if (typeof window !== 'undefined') {
+              localStorage.removeItem('dream-condo-save');
+            }
+            window.location.reload();
+          }}
+          className="px-4 py-2 bg-yellow-600 hover:bg-yellow-500 text-white rounded-lg transition"
+        >
+          🔄 Cancella salvataggio e ricarica
+        </button>
+      </div>
+    </div>
+  );
+  
   return (
-    <div className="relative w-full h-screen overflow-hidden bg-slate-950">
-      {/* Main Game Canvas */}
-      <GameSceneWrapper />
+    <StoreErrorBoundary fallback={storeErrorFallback}>
+      <div className="relative w-full h-screen overflow-hidden bg-slate-950">
+        {/* Main Game Canvas */}
+        <GameSceneWrapper />
       
       {/* HUD Top */}
       <GameHUD />
@@ -131,7 +168,31 @@ export default function HomePage() {
       {/* PWA Install Prompt */}
       <PWAInstallPrompt />
     </div>
-  );
+  </StoreErrorBoundary>
+);
+}
+
+// Store Hydration Error Boundary
+class StoreErrorBoundary extends Component<{ children: ReactNode; fallback: ReactNode }, { hasError: boolean; error: Error | null }> {
+  constructor(props: { children: ReactNode; fallback: ReactNode }) {
+    super(props);
+    this.state = { hasError: false, error: null };
+  }
+
+  static getDerivedStateFromError(error: Error) {
+    return { hasError: true, error };
+  }
+
+  componentDidCatch(error: Error, errorInfo: ErrorInfo) {
+    console.error('Store hydration error:', error, errorInfo);
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return this.props.fallback;
+    }
+    return this.props.children;
+  }
 }
 
 // PWA Install Prompt Component

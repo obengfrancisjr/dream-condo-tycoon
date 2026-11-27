@@ -308,6 +308,9 @@ const generateDailyEvent = (day: number, state: GameState): GameEvent | null => 
   };
 };
 
+// Storage version for migration
+const STORAGE_VERSION = 1;
+
 // Create store
 export const useGameStore = create<GameStore>()(
   persist(
@@ -599,7 +602,12 @@ export const useGameStore = create<GameStore>()(
         return true;
       },
       
-      resetGame: () => set(createInitialState()),
+      resetGame: () => {
+        if (typeof window !== 'undefined') {
+          localStorage.removeItem('dream-condo-save');
+        }
+        set(createInitialState());
+      },
       
       // Getters
       getUnitAt: (floor, x, y) => {
@@ -628,7 +636,16 @@ export const useGameStore = create<GameStore>()(
     }),
     {
       name: 'dream-condo-save',
+      version: STORAGE_VERSION,
       storage: createJSONStorage(() => localStorage),
+      migrate: (persistedState: unknown, version: number) => {
+        // Clear old data if version mismatch
+        if (version !== STORAGE_VERSION) {
+          console.log(`Storage version mismatch (v${version} -> v${STORAGE_VERSION}), clearing save`);
+          return createInitialState();
+        }
+        return persistedState as GameState;
+      },
       partialize: (state) => ({
         day: state.day,
         money: state.money,

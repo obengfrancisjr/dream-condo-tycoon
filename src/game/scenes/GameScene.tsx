@@ -38,8 +38,15 @@ export function GameScene() {
     
     let renderer: BuildingRenderer | null = null;
     try {
+      // Check canvas context availability first
+      const testCtx = canvasRef.current.getContext('2d');
+      if (!testCtx) {
+        throw new Error('Canvas 2D context not available. Browser may not support Canvas API.');
+      }
+      
       renderer = new BuildingRenderer(canvasRef.current);
       rendererRef.current = renderer;
+      console.log('BuildingRenderer initialized successfully');
     } catch (err) {
       console.error('Failed to initialize BuildingRenderer:', err);
       setRenderError(err instanceof Error ? err : new Error('Unknown renderer error'));
