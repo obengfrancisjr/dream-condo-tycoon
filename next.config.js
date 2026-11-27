@@ -39,14 +39,13 @@ const nextConfig = {
     ];
   },
   
-  // Webpack config for canvas and other Node.js modules
+  // Webpack config for Node.js modules
   webpack: (config, { isServer }) => {
     if (!isServer) {
       config.resolve.fallback = {
         ...config.resolve.fallback,
         fs: false,
         path: false,
-        canvas: false,
       };
     }
     return config;
@@ -73,17 +72,9 @@ const nextConfig = {
     optimizePackageImports: ['zustand'],
   },
   
-  // Turbopack config (required for Next.js 16+ with webpack config)
-  turbopack: {},
-  
   // Skip TypeScript errors during build (many type issues in game code)
   typescript: {
     ignoreBuildErrors: true,
-  },
-  
-  // Skip ESLint during build
-  eslint: {
-    ignoreDuringBuilds: true,
   },
 };
 
