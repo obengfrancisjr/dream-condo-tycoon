@@ -97,9 +97,9 @@ function hexToRgb(hex: string): [number, number, number] {
   return [r, g, b];
 }
 
-function lerpColor(a: string, b: string, t: number): string {
+function lerpColor(a: string, colorB: string, t: number): string {
   const [r1, g1, b1] = hexToRgb(a);
-  const [r2, g2, b2] = hexToRgb(b);
+  const [r2, g2, b2] = hexToRgb(colorB);
   const r = Math.round(r1 + (r2 - r1) * t);
   const g = Math.round(g1 + (g2 - g1) * t);
   const b = Math.round(b1 + (b2 - b1) * t);
