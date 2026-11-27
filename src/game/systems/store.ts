@@ -280,30 +280,30 @@ const generateDailyEvent = (day: number, state: GameState): GameEvent | null => 
 // Create store
 export const useGameStore = create<GameState & {
   // Actions
-  nextDay: () => void;
-  buildUnit: (type: UnitType, pos: Vec2, floor: number) => boolean;
-  removeUnit: (unitId: string) => void;
-  buyFurniture: (templateId: string) => boolean;
-  placeFurniture: (unitId: string, furniture: FurnitureInstance) => boolean;
-  removeFurniture: (unitId: string, furnitureId: string) => void;
-  assignTenant: (unitId: string, tenantId: string) => boolean;
-  evictTenant: (unitId: string) => void;
-  collectRent: () => void;
-  resolveEvent: (eventId: string, choiceId: string) => void;
-  dismissEvent: (eventId: string) => void;
-  addFloor: () => boolean;
-  refreshTenantPool: () => void;
-  saveGame: () => SaveData;
-  loadGame: (data: SaveData) => boolean;
-  resetGame: () => void;
+  nextDay(): void;
+  buildUnit(type: UnitType, pos: Vec2, floor: number): boolean;
+  removeUnit(unitId: string): void;
+  buyFurniture(templateId: string): boolean;
+  placeFurniture(unitId: string, furniture: FurnitureInstance): boolean;
+  removeFurniture(unitId: string, furnitureId: string): void;
+  assignTenant(unitId: string, tenantId: string): boolean;
+  evictTenant(unitId: string): void;
+  collectRent(): void;
+  resolveEvent(eventId: string, choiceId: string): void;
+  dismissEvent(eventId: string): void;
+  addFloor(): boolean;
+  refreshTenantPool(): void;
+  saveGame(): SaveData;
+  loadGame(data: SaveData): boolean;
+  resetGame(): void;
   // Getters
-  getUnitAt: (floor: number, x: number, y: number) => Unit | null;
-  getValidPositions: (unitType: UnitType, floor: number) => Vec2[];
-  getUnitComfort: (unit: Unit) => number;
-  getUnitStyle: (unit: Unit) => number;
-  getUnitSpace: (unit: Unit) => number;
-  getAffordableTenants: (unit: Unit) => Tenant[];
-      getFurnitureTemplate: (id: string) => FurnitureTemplate | undefined;
+  getUnitAt(floor: number, x: number, y: number): Unit | null;
+  getValidPositions(unitType: UnitType, floor: number): Vec2[];
+  getUnitComfort(unit: Unit): number;
+  getUnitStyle(unit: Unit): number;
+  getUnitSpace(unit: Unit): number;
+  getAffordableTenants(unit: Unit): Tenant[];
+  getFurnitureTemplate(id: string): FurnitureTemplate | undefined;
 }]()(
   persist(
     (set, get) => ({
