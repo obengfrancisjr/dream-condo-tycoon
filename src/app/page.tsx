@@ -2,24 +2,65 @@
 
 'use client';
 
-import React, { useEffect, useState, Suspense } from 'react';
+import React, { useEffect, useState, Suspense, Component, ErrorInfo, ReactNode } from 'react';
 import { GameScene } from '@/game/scenes/GameScene';
 import { GameHUD } from '@/components/GameHUD';
 import { SidePanel } from '@/components/SidePanel';
 import { useGameStore } from '@/game/systems/store';
 
+// Error Boundary for GameScene
+class GameErrorBoundary extends Component<{ children: ReactNode; fallback: ReactNode }, { hasError: boolean; error: Error | null }> {
+  constructor(props: { children: ReactNode; fallback: ReactNode }) {
+    super(props);
+    this.state = { hasError: false, error: null };
+  }
+
+  static getDerivedStateFromError(error: Error) {
+    return { hasError: true, error };
+  }
+
+  componentDidCatch(error: Error, errorInfo: ErrorInfo) {
+    console.error('GameScene error:', error, errorInfo);
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return this.props.fallback;
+    }
+    return this.props.children;
+  }
+}
+
 function GameSceneWrapper() {
-  return (
-    <Suspense fallback={
-      <div className="w-full h-full flex items-center justify-center bg-slate-950">
-        <div className="text-center">
-          <div className="text-4xl mb-4">🏢</div>
-          <p className="text-slate-400">Caricamento Dream Condo Tycoon...</p>
-        </div>
+  const errorFallback = (
+    <div className="w-full h-full flex items-center justify-center bg-slate-950 p-8">
+      <div className="text-center">
+        <div className="text-4xl mb-4">⚠️</div>
+        <h2 className="text-xl text-red-400 mb-2">Errore nel caricamento del gioco</h2>
+        <p className="text-slate-400 mb-4">Si è verificato un errore durante l'inizializzazione.</p>
+        <button 
+          onClick={() => window.location.reload()}
+          className="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-lg transition"
+        >
+          Ricarica la pagina
+        </button>
       </div>
-    }>
-      <GameScene />
-    </Suspense>
+    </div>
+  );
+
+  return (
+    <GameErrorBoundary fallback={errorFallback}>
+      <Suspense fallback={
+        <div className="w-full h-full flex items-center justify-center bg-slate-950">
+          <div className="text-center">
+            <div className="text-4xl mb-4">🏢</div>
+            <p className="text-slate-400">Caricamento Dream Condo Tycoon...</p>
+          </div>
+        </div>
+      }>
+        <GameScene />
+      </Suspense>
+    </GameErrorBoundary>
   );
 }
 
